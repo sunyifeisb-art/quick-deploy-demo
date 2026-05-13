@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自动化行政中的个人信息治理</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;800&family=Nunito:wght@300;400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* ===========================================
+           THEME: SWISS MODERN + PAPER & INK HYBRID
+           Title slides: Swiss Modern (Archivo + grid + red accent)
+           Content slides: Paper & Ink inspired (serif headlines + warm cream)
+           =========================================== */
+        :root {
+            /* Swiss Modern core */
+            --swiss-red: #ff3300;
+            --swiss-black: #0a0a0a;
+            --swiss-white: #ffffff;
+            /* Paper & Ink accents */
+            --paper-cream: #f5f3ee;
+            --paper-warm: #faf9f7;
+            --ink-charcoal: #1a1a1a;
+            --ink-crimson: #c41e3a;
+            --ink-gold: #c9b896;
+            /* Typography */
+            --font-display: "Archivo", "Noto Sans SC", sans-serif;
+            --font-serif: "Cormorant Garamond", "Noto Serif SC", serif;
+            --font-body: "Nunito", "Noto Sans SC", sans-serif;
+            --font-serif-body: "Source Serif 4", "Noto Serif SC", serif;
+            /* Sizes */
+            --title-size: clamp(2rem, 5.5vw, 4rem);
+            --h2-size: clamp(1.5rem, 3.5vw, 2.5rem);
+            --h3-size: clamp(1.1rem, 2.5vw, 1.6rem);
+            --body-size: clamp(0.8rem, 1.4vw, 1.05rem);
+            --small-size: clamp(0.65rem, 1vw, 0.85rem);
+            /* Spacing */
+            --slide-padding: clamp(1.5rem, 4vw, 4rem);
+            --content-gap: clamp(1rem, 2vw, 2rem);
+            --element-gap: clamp(0.5rem, 1vw, 1rem);
+            /* Animation */
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --duration-normal: 0.7s;
+        }
+
+        /* ===========================================
+           VIEWPORT FITTING: MANDATORY BASE STYLES
+           =========================================== */
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--paper-warm);
+            color: var(--ink-charcoal);
+            line-height: 1.7;
+        }
+
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-height: 100%;
+            overflow: hidden;
+            padding: var(--slide-padding);
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ===========================================
+           TITLE SLIDE STYLE (Swiss Modern)
+           =========================================== */
+        .slide.title-slide {
+            background: var(--swiss-white);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: 0;
+        }
+
+        .title-slide .left {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: var(--slide-padding);
+            padding-right: clamp(1rem, 3vw, 3rem);
+            position: relative;
+        }
+
+        .title-slide .right {
+            background: var(--swiss-red);
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+            padding: var(--slide-padding);
+        }
+
+        .grid-lines {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .title-slide .label {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: var(--small-size);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--swiss-red);
+            margin-bottom: var(--element-gap);
+        }
+
+        .title-slide h1 {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: var(--title-size);
+            line-height: 1.1;
+            color: var(--swiss-black);
+            margin-bottom: var(--content-gap);
+        }
+
+        .title-slide .subtitle {
+            font-family: var(--font-serif);
+            font-size: var(--h3-size);
+            color: var(--ink-charcoal);
+            font-weight: 400;
+            line-height: 1.5;
+        }
+
+        .title-slide .author-info {
+            margin-top: var(--content-gap);
+            font-family: var(--font-body);
+            font-size: var(--body-size);
+            color: #666;
+        }
+
+        .title-slide .big-number {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: clamp(4rem, 12vw, 10rem);
+            color: var(--swiss-white);
+            line-height: 1;
+            opacity: 0.9;
+        }
+
+        /* ===========================================
+           CONTENT SLIDE STYLE (Paper & Ink inspired)
+           =========================================== */
+        .slide.content-slide {
+            background: var(--paper-warm);
+        }
+
+        .slide.content-slide .slide-content {
+            max-width: min(95vw, 1100px);
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .section-header {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: var(--small-size);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--ink-crimson);
+            margin-bottom: var(--element-gap);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-header::before {
+            content: "";
+            display: block;
+            width: 40px;
+            height: 2px;
+            background: var(--ink-crimson);
+        }
+
+        .content-slide h2 {
+            font-family: var(--font-serif);
+            font-size: var(--h2-size);
+            color: var(--ink-charcoal);
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: var(--content-gap);
+        }
+
+        .content-slide h3 {
+            font-family: var(--font-serif);
+            font-size: var(--h3-size);
+            color: var(--ink-crimson);
+            font-weight: 600;
+            margin-bottom: var(--element-gap);
+            line-height: 1.4;
+        }
+
+        .content-slide p {
+            font-family: var(--font-serif-body);
+            font-size: var(--body-size);
+            color: #444;
+            line-height: 1.9;
+            margin-bottom: var(--element-gap);
+        }
+
+        .content-slide .highlight-box {
+            border-left: 3px solid var(--ink-crimson);
+            padding-left: var(--content-gap);
+            margin: var(--content-gap) 0;
+            background: rgba(196, 30, 58, 0.03);
+            padding: var(--content-gap);
+            border-radius: 0 8px 8px 0;
+        }
+
+        .content-slide .highlight-box p {
+            font-style: italic;
+            color: var(--ink-charcoal);
+            margin: 0;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--content-gap);
+            align-items: start;
+        }
+
+        .content-block {
+            background: var(--paper-cream);
+            border: 1px solid rgba(0,0,0,0.06);
+            border-radius: 8px;
+            padding: clamp(1rem, 2vw, 1.5rem);
+        }
+
+        .content-block h3 {
+            margin-bottom: 0.75rem;
+            margin-top: 0;
+        }
+
+        .bullet-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: var(--element-gap);
+        }
+
+        .bullet-list li {
+            position: relative;
+            padding-left: 1.5rem;
+            font-family: var(--font-serif-body);
+            font-size: var(--body-size);
+            color: #444;
+            line-height: 1.8;
+        }
+
+        .bullet-list li::before {
+            content: "—";
+            position: absolute;
+            left: 0;
+            color: var(--ink-crimson);
+            font-weight: 600;
+        }
+
+        .keyword-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: var(--content-gap);
+        }
+
+        .keyword-tag {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            color: var(--ink-gold);
+            border: 1px solid rgba(201, 184, 150, 0.4);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            background: rgba(201, 184, 150, 0.08);
+        }
+
+        /* Quote style */
+        .quote-slide {
+            background: var(--ink-charcoal);
+            color: var(--paper-warm);
+        }
+
+        .quote-slide .slide-content {
+            align-items: center;
+            text-align: center;
+        }
+
+        .quote-slide blockquote {
+            font-family: var(--font-serif);
+            font-size: clamp(1.2rem, 3vw, 2rem);
+            font-style: italic;
+            line-height: 1.6;
+            color: var(--paper-warm);
+            max-width: 800px;
+            margin: 0;
+        }
+
+        .quote-slide .quote-author {
+            font-family: var(--font-body);
+            font-size: var(--body-size);
+            color: var(--ink-gold);
+            margin-top: var(--content-gap);
+        }
+
+        /* ===========================================
+           ANIMATIONS
+           =========================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+
+        .slide.visible .reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal:nth-child(1) { transition-delay: 0.1s; }
+        .reveal:nth-child(2) { transition-delay: 0.2s; }
+        .reveal:nth-child(3) { transition-delay: 0.3s; }
+        .reveal:nth-child(4) { transition-delay: 0.4s; }
+        .reveal:nth-child(5) { transition-delay: 0.5s; }
+        .reveal:nth-child(6) { transition-delay: 0.6s; }
+
+        /* ===========================================
+           PROGRESS BAR
+           =========================================== */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: var(--swiss-red);
+            z-index: 1000;
+            transition: width 0.3s ease;
+        }
+
+        /* ===========================================
+           NAVIGATION DOTS
+           =========================================== */
+        .nav-dots {
+            position: fixed;
+            right: 2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            z-index: 1000;
+        }
+
+        .nav-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            padding: 0;
+        }
+
+        .nav-dot.active {
+            background: var(--swiss-red);
+            transform: scale(1.4);
+        }
+
+        /* ===========================================
+           INLINE EDITING (Phase 1 user chose Yes)
+           =========================================== */
+        .edit-hotzone {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 80px;
+            height: 80px;
+            z-index: 10000;
+            cursor: pointer;
+        }
+
+        .edit-toggle {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--swiss-red);
+            color: white;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 10001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .edit-toggle.show,
+        .edit-toggle.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .edit-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--swiss-red);
+            color: white;
+            text-align: center;
+            padding: 0.5rem;
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            z-index: 9999;
+            transform: translateY(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .edit-banner.active {
+            transform: translateY(0);
+        }
+
+        body.edit-active .slide-content [contenteditable="true"] {
+            outline: 2px dashed var(--swiss-red);
+            outline-offset: 4px;
+            cursor: text;
+        }
+
+        /* ===========================================
+           RESPONSIVE
+           =========================================== */
+        @media (max-width: 768px) {
+            .slide.title-slide {
+                grid-template-columns: 1fr;
+                grid-template-rows: 2fr 1fr;
+            }
+            .title-slide .right {
+                align-items: center;
+                justify-content: center;
+            }
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+            .nav-dots {
+                display: none;
+            }
+        }
+
+        @media (max-height: 700px) {
+            :root {
+                --slide-padding: clamp(1rem, 3vw, 2rem);
+                --content-gap: clamp(0.75rem, 1.5vw, 1.25rem);
+                --title-size: clamp(1.5rem, 4.5vw, 2.5rem);
+                --h2-size: clamp(1.2rem, 3vw, 1.75rem);
+            }
+        }
+
+        @media (max-height: 600px) {
+            .nav-dots {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+            html {
+                scroll-behavior: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+    <nav class="nav-dots" id="navDots"></nav>
+    <div class="edit-hotzone" id="editHotzone"></div>
+    <button class="edit-toggle" id="editToggle" title="Edit mode (E)">&#9998;</button>
+    <div class="edit-banner" id="editBanner">&#9998; Edit Mode &mdash; Click any text to edit &middot; Ctrl+S to save</div>
+
+    <!-- ============================================
+         SLIDE 1: TITLE (Swiss Modern)
+         ============================================ -->
+    <section class="slide title-slide">
+        <div class="grid-lines"></div>
+        <div class="left">
+            <div class="label reveal">学术论文导读</div>
+            <h1 class="reveal">自动化行政中的个人信息治理</h1>
+            <p class="subtitle reveal">宪法基础、法制基础与治理机制构建</p>
+            <div class="author-info reveal">
+                <div><strong>王明敏</strong> · 山东师范大学法学院讲师</div>
+                <div style="margin-top: 0.5rem; color: #999;">《人权》2024年第6期</div>
+            </div>
+            <div class="keyword-tags reveal" style="margin-top: 1.5rem;">
+                <span class="keyword-tag">自动化行政</span>
+                <span class="keyword-tag">个人信息保护</span>
+                <span class="keyword-tag">场景规制</span>
+                <span class="keyword-tag">政务数据治理</span>
+                <span class="keyword-tag">算法决策</span>
+            </div>
+        </div>
+        <div class="right">
+            <div class="big-number reveal">01</div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 2: ABSTRACT
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">内容提要</div>
+            <h2 class="reveal">论文核心观点</h2>
+            <div class="highlight-box reveal">
+                <p>个人信息等数据处理活动构成自动化行政的基础架构。在个人信息保护、数据安全和算法治理的多元法治要求下，此类行政活动的法律规制应以平衡个人信息利用与保护、促进个人信息高效安全有序流动、形成规范化的个人信息利用秩序作为价值目标，并构建体系化的公共治理机制。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <h3>理论框架</h3>
+                    <ul class="bullet-list">
+                        <li>系统论视角：法律系统与政治系统的双重反思性</li>
+                        <li>反思型法：外部规制激扰下的自我规制</li>
+                        <li>结构耦合：基本权利作为宪法基础</li>
+                    </ul>
+                </div>
+                <div class="reveal">
+                    <h3>实践路径</h3>
+                    <ul class="bullet-list">
+                        <li>政务数据场景：公平信息实践原则</li>
+                        <li>算法决策场景：算法正当程序原则</li>
+                        <li>场景化规制替代一体化调整</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 3: PROBLEM - Context
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">一、问题的提出</div>
+            <h2 class="reveal">时代背景与政策语境</h2>
+            <div class="two-column">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>国家战略层面</h3>
+                        <ul class="bullet-list">
+                            <li>党的二十大报告将"加强个人信息保护"纳入国家安全体系</li>
+                            <li>"数据二十条"明确数据作为新型生产要素的基础性地位</li>
+                            <li>数字政府建设要求"坚持数据赋能"，构建开放共享的数据资源体系</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>法治建设层面</h3>
+                        <ul class="bullet-list">
+                            <li>《个人信息保护法》确立权利本位下公私利益兼顾的价值取向</li>
+                            <li>《数据安全法》构建数据安全国家保护义务框架</li>
+                            <li>数字行政法方兴未艾，回应行政数字化转型的法治需求</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="highlight-box reveal">
+                <p>数据为国家治理赋能已成共识，而个人信息数据的治理与安全深刻影响着政府治理现代化进程以及数字政府和法治政府的深度融合。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 4: PROBLEM - Core Issue
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">一、问题的提出</div>
+            <h2 class="reveal">核心困境与研究目标</h2>
+            <div class="reveal">
+                <h3>自动化行政的特殊挑战</h3>
+                <ul class="bullet-list">
+                    <li>自动化行政的特殊场景难以直接适用个人信息保护制度的一般规则</li>
+                    <li>公法上的个人信息治理逻辑与数字行政法的法治思维尚未厘清</li>
+                    <li>从"保护"到"治理"的范式转型亟待理论回应</li>
+                </ul>
+            </div>
+            <div class="highlight-box reveal" style="margin-top: var(--content-gap);">
+                <p>研究目标：在公共行政目标主导下，平衡个人信息利用的公共价值与私益保护，促进个人信息高效、安全、有序流动，形成规范化的个人信息利用秩序。</p>
+            </div>
+            <div class="reveal" style="margin-top: var(--content-gap);">
+                <h3>研究路径</h3>
+                <p>渐次厘清自动化行政中个人信息治理的宪法基础与法制基础，回应多元法治需求，勾勒出公共治理进路的整体面貌与具体机制。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 5: CONSTITUTIONAL FOUNDATION - Overview
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">二、双重反思性</div>
+            <h2 class="reveal">个人信息治理的宪法基础</h2>
+            <div class="reveal">
+                <h3>系统论视角下的理论框架</h3>
+                <p>高度复杂的现代社会以功能分化为组织原则，呈现出功能系统林立、系统间相互激扰、并行不悖、共同演化的社会结构。自动化行政中的个人信息治理应为法律系统与政治系统的共同课题。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>结构耦合机制</h3>
+                        <ul class="bullet-list">
+                            <li>宪法及其基本权利制度为自动化行政提供正当性与合法性</li>
+                            <li>限制政治决策功能对其他社会系统及个体的侵犯</li>
+                            <li>保障个体在自主自决前提下的社会参与</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>风险预防功能</h3>
+                        <ul class="bullet-list">
+                            <li>宪法与基本权利对政治系统的限制构成为全社会系统实现去中心化</li>
+                            <li>去政治化的风险预防维系现代社会的功能分化秩序</li>
+                            <li>个人信息自决权作为结构耦合的核心机制</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 6: SELF-DETERMINATION RIGHT
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">二、双重反思性</div>
+            <h2 class="reveal">个人信息自决权的宪法地位</h2>
+            <div class="reveal">
+                <h3>宪法依据</h3>
+                <p>我国宪法规定：国家尊重和保障人权；公民的人格尊严不受侵犯；公民的通信自由和通信秘密受法律保护。个人信息保护的宪法基础具有一定的开放性，为合宪性解释预留空间。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <h3>权利内核</h3>
+                    <ul class="bullet-list">
+                        <li>以人格尊严条款为核心规范基础</li>
+                        <li>证立为具体人格权</li>
+                        <li>自主决定和控制个人信息是人格自由发展的必要条件</li>
+                    </ul>
+                </div>
+                <div class="reveal">
+                    <h3>规范依据</h3>
+                    <ul class="bullet-list">
+                        <li>《个人信息保护法》第四章明确个人权利体系</li>
+                        <li>告知同意作为核心内涵和首要合法性事由</li>
+                        <li>国家机关处理个人信息的特别规定</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="highlight-box reveal">
+                <p>内含于主体性之中的个体主义进一步发展了宪法上人格尊严的规范内涵，即人格的自由发展。个人信息受宪法保护的正当性理由在于个人信息上所承载的人格权益。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 7: INCLUSION FUNCTION
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">二、双重反思性</div>
+            <h2 class="reveal">个人信息自决权的涵括功能</h2>
+            <div class="reveal">
+                <h3>个体维度</h3>
+                <p>通过告知同意规则和程序，个体得以进入政治系统等社会系统或领域之中。"每种系统涵括全部人口，是功能分化的基本法则。"</p>
+            </div>
+            <div class="reveal" style="margin-top: var(--content-gap);">
+                <h3>社会维度</h3>
+                <p>宪治层面的个体自主参与通过政治系统等社会系统的正当性基础而发挥其构成功能。现代社会的涵括规则经历了福利国家的全涵括模式等发展历程，日趋具体化与场景化。</p>
+            </div>
+            <div class="content-block reveal" style="margin-top: var(--content-gap);">
+                <h3>自动化行政中的涵括规则</h3>
+                <ul class="bullet-list">
+                    <li>国家机关以"履行法定职责所必需的范围和限度"作为首要合法性基础</li>
+                    <li>除"告知将妨碍国家机关履行法定职责"等豁免事由外，应履行告知义务</li>
+                    <li>告知事项及其他法律义务等特别规则交由相应场景决定</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 8: EXCLUSION FUNCTION
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">二、双重反思性</div>
+            <h2 class="reveal">个人信息自决权的排除功能</h2>
+            <div class="reveal">
+                <h3>基本权利的防御性</h3>
+                <p>"对于作为防御性权利的基本权利来说……所有的问题归根结底都在于确认边界位置，以求识别出对人类完整性各具特点的侵犯。"</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>排除功能的内涵</h3>
+                        <ul class="bullet-list">
+                            <li>抵制社会系统未经个体同意即处理其个人信息</li>
+                            <li>干预个体进入或退出的自主决定</li>
+                            <li>通过基本权利效力拘束数字权力、智能利维坦等系统性力量</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>自动化行政场景</h3>
+                        <ul class="bullet-list">
+                            <li>防御并拘束行政权与算法</li>
+                            <li>未经同意不得利用个人信息作出关涉权益的自动化决策</li>
+                            <li>提供拒绝、退出、解释、说明等救济机制</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="highlight-box reveal">
+                <p>面对数字技术赋能国家治理而致权力异化与泛化，个人信息自决权需广泛区分并充分警惕形态各异、手段各异的系统性符码。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 9: LEGAL FOUNDATION - Overview
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">三、外部规制</div>
+            <h2 class="reveal">个人信息治理的法制基础</h2>
+            <div class="reveal">
+                <h3>反思型法视角</h3>
+                <p>自动化行政中个人信息的规范化治理是法律系统对自动化行政的外部规制，是其对于政治系统的特定成效，目的在于激活自动化行政的自我反思机制。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>个人信息保护法制</h3>
+                        <ul class="bullet-list">
+                            <li>价值导向："保护"与"利用"兼顾</li>
+                            <li>权利规范：自决权、知情权、拒绝权等</li>
+                            <li>行为规范：国家机关处理个人信息的特别规则</li>
+                            <li>义务规范：个人信息国家保护义务</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>数字行政法</h3>
+                        <ul class="bullet-list">
+                            <li>依法行政的数字化表达</li>
+                            <li>公平信息实践原则</li>
+                            <li>通过设计保护隐私原则</li>
+                            <li>技术性正当程序原则</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 10: VALUE ORIENTATION
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">三、外部规制</div>
+            <h2 class="reveal">制度目标与价值导向</h2>
+            <div class="reveal">
+                <h3>《个人信息保护法》立法目的</h3>
+                <p>"为了保护个人信息权益，规范个人信息处理活动，促进个人信息合理利用。"不同解释方法对立法目的的内部结构及其价值位阶有着不同理解。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>观点一：二元目标</h3>
+                        <p>"保护个人信息权益"与"规范个人信息处理活动，促进个人信息合理利用"是为并重的二元目标，以前者为重、后者为辅。</p>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>观点二：价值序列</h3>
+                        <p>"保护个人信息权益"与"促进个人信息合理利用"是根本目的，且前者是后者之前提，"规范个人信息处理活动"则是作为手段的直接目的。</p>
+                    </div>
+                </div>
+            </div>
+            <div class="highlight-box reveal">
+                <p>自动化行政中的个人信息治理应以"利用"与"保护"的公私利益平衡作为价值取向，兼顾个人信息的个体性与公共性，促进公共利益对个体权益的反哺。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 11: DIGITAL ADMINISTRATIVE LAW
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">三、外部规制</div>
+            <h2 class="reveal">数字行政法及其基本原则</h2>
+            <div class="reveal">
+                <h3>数字行政法的演进</h3>
+                <p>随着数字政府建设的推进，以行政机关为代表的公权力主体利用大数据及相应技术的治理实践，已展现出数字行政的宏大愿景，亦催生了数字权力与行政权力相结合的治理范式。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <h3>依法行政原则</h3>
+                    <ul class="bullet-list">
+                        <li>权限合法、内容合法、程序合法的数字化表达</li>
+                        <li>自动化行政的正当性、算法决策自动化的限度</li>
+                        <li>算法行政裁量的边界</li>
+                        <li>比例原则在个人信息数据处理中的数字化表达</li>
+                    </ul>
+                </div>
+                <div class="reveal">
+                    <h3>公平信息实践</h3>
+                    <ul class="bullet-list">
+                        <li>公共利益优先原则</li>
+                        <li>合法利益豁免原则</li>
+                        <li>以"履行法定职责"为合法性基础</li>
+                        <li>重大公共利益作为告知义务的豁免事由</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 12: PRIVACY BY DESIGN
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">三、外部规制</div>
+            <h2 class="reveal">通过设计保护隐私原则</h2>
+            <div class="reveal">
+                <h3>原则内涵</h3>
+                <p>通过设计保护隐私原则是对公平信息实践在自动化行政场景中的升级和转型，兼有风险行政及其风险预防原则的功能，可妥当融贯于数字行政法之中。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>全生命周期治理</h3>
+                        <ul class="bullet-list">
+                            <li>以数据全生命周期作为依据和治理对象</li>
+                            <li>原则性要求贯穿数据处理的全过程</li>
+                            <li>《数据安全法》将数据全生命周期所有环节纳入规制</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>风险预防理念</h3>
+                        <ul class="bullet-list">
+                            <li>算法设计阶段即以"风险"作为主要基准</li>
+                            <li>决定是否允许开展相关个人信息处理活动</li>
+                            <li>为可能的伤害提供保护</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="highlight-box reveal">
+                <p>在算法引入行政活动前构建能够有效实现隐私治理规则内嵌于代码之中，是其代码化运作和"代码即法律"之治理规则的应有之义。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 13: SELF-REGULATION - Overview
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">四、自我规制</div>
+            <h2 class="reveal">场景化治理机制构建</h2>
+            <div class="reveal">
+                <h3>治理范式选择</h3>
+                <p>政治系统的反思性是自动化行政自我规制的内生性动力，法律系统的反思性是作为外部激扰的外源性动力。选择"治理"作为公共行政与个人信息保护的平衡之道。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>场景化思路</h3>
+                        <ul class="bullet-list">
+                            <li>弱化个人信息处理活动作为行政行为的决定作用</li>
+                            <li>代之以场景构建的治理思维</li>
+                            <li>契合个人信息保护法制的场景规制思路</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>两大场景</h3>
+                        <ul class="bullet-list">
+                            <li><strong>政务数据场景</strong>：聚焦于个人信息处理活动的规范化治理</li>
+                            <li><strong>算法决策场景</strong>：围绕算法正当程序原则构成框架体系</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 14: GOVERNMENT DATA SCENE
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">四、自我规制</div>
+            <h2 class="reveal">政务数据场景：规范化治理</h2>
+            <div class="reveal">
+                <h3>合法性基础</h3>
+                <p>以"履行法定职责所必需"为合法性基础，以公平信息实践原则为基本框架，在内部行政法上予以调整。</p>
+            </div>
+            <div class="reveal" style="margin-top: var(--content-gap);">
+                <h3>数据全生命周期治理</h3>
+            </div>
+            <div class="two-column">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>事前：确权授权</h3>
+                        <ul class="bullet-list">
+                            <li>个人信息数据的确权授权机制作为前置机制</li>
+                            <li>告知义务的一般规则和例外情形构成涵括规则</li>
+                            <li>明确列举信息主体的自决权及其具体权能</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>事中：行为规制</h3>
+                        <ul class="bullet-list">
+                            <li>个人信息数据处理活动的行为规制是主要内容</li>
+                            <li>数据分类分级保护制度</li>
+                            <li>个人信息保护影响评估机制</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="reveal" style="margin-top: var(--content-gap);">
+                <h3>事后：收益分配</h3>
+                <p>信息主体作为个人信息数据来源者应参与公共数据要素收益分配，可在数字行政法上引入"成本-收益"分析方法来构建收益分配机制。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 15: ALGORITHM DECISION SCENE
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">四、自我规制</div>
+            <h2 class="reveal">算法决策场景：法律规制</h2>
+            <div class="reveal">
+                <h3>算法行政决策的演变</h3>
+                <p>"原本由法律规则、行政命令、公务人员所驱动的行政系统，也渐次蜕变为由软件代码和统计操作所驱动的'自动分析、自动决策和自动执行'的算法行政系统。"</p>
+            </div>
+            <div class="reveal" style="margin-top: var(--content-gap);">
+                <h3>法治困境</h3>
+                <ul class="bullet-list">
+                    <li>算法应用的正当性与合法性基础相对薄弱</li>
+                    <li>内部反思性动力不足，外部法律规制缺乏专门性规范</li>
+                    <li>系统内外的反思机制各自为营且发育不足</li>
+                </ul>
+            </div>
+            <div class="highlight-box reveal">
+                <p>算法行政决策乃是算法系统与行政系统的深度融合，无论是全自动化还是半自动化行政行为，算法介入行政决策均给其正当程序与结果正义带来巨大隐患。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 16: ALGORITHM GOVERNANCE FRAMEWORK
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">四、自我规制</div>
+            <h2 class="reveal">算法决策治理机制框架</h2>
+            <div class="reveal">
+                <h3>权利基石：免受自动化决策约束权</h3>
+                <p>个人信息自决权在算法行政决策中具体化为免受自动化决策约束权，并构成个人信息治理的权利基石。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>事前：确权机制</h3>
+                        <ul class="bullet-list">
+                            <li>算法设计阶段的隐私影响评估</li>
+                            <li>听证等行政程序</li>
+                            <li>告知义务和算法说明义务</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>事后：救济机制</h3>
+                        <ul class="bullet-list">
+                            <li>拒绝权与退出机制</li>
+                            <li>更正权与删除权</li>
+                            <li>基本权利排除功能的必要工具</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="highlight-box reveal">
+                <p>通过设计保护隐私是将正当程序嵌入算法、型塑算法程序正义的关键。技术性正当程序原则构成算法决策治理的基本框架。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 17: COMPARATIVE LAW
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">比较法视野</div>
+            <h2 class="reveal">域外经验与启示</h2>
+            <div class="two-column">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>德国：信息自决权</h3>
+                        <ul class="bullet-list">
+                            <li>20世纪德国宪法法院提出的具体人格权</li>
+                            <li>防御信息社会的监控型国家</li>
+                            <li>在个人控制与社会控制间寻求平衡</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>美国：公平信息实践</h3>
+                        <ul class="bullet-list">
+                            <li>五项基本原则包含信息主体的知情和控制</li>
+                            <li>部门法分别规制不同信息隐私场景</li>
+                            <li>消费者个人信息保护等</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="reveal" style="margin-top: var(--content-gap);">
+                <div class="content-block">
+                    <h3>欧盟：GDPR</h3>
+                    <ul class="bullet-list">
+                        <li>拓展场景规制的适用空间和范围</li>
+                        <li>第22条：免受基于用户侧写的完全自动化决策的权利</li>
+                        <li>"整部法律中最为系统和针对性的算法规制条文"</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 18: SCENE REGULATION THEORY
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">理论基础</div>
+            <h2 class="reveal">场景一致性理论</h2>
+            <div class="reveal">
+                <h3>核心理念</h3>
+                <p>隐私需要的是个人信息的合理流动，其流动规则由各个社会场景或领域中的社会规范（即场景信息规范）所决定。这种个体自治与个人信息公共性相互依赖的前提预设，为自动化行政利用个人信息提供了正当性基础。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>理论渊源</h3>
+                        <ul class="bullet-list">
+                            <li>海伦·尼森鲍姆：场景中的隐私</li>
+                            <li>技术、政治和社会生活中的和谐</li>
+                            <li>隐私保护以场景性公正为目标</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>中国语境</h3>
+                        <ul class="bullet-list">
+                            <li>一体化、领域化范式离不开场景理论</li>
+                            <li>自动化决策规则在特定场景中赋权和规制</li>
+                            <li>算法决定场景中个人信息保护的底层逻辑</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 19: KEY CONCEPTS 1
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">核心概念</div>
+            <h2 class="reveal">自动化行政</h2>
+            <div class="reveal">
+                <h3>概念界定</h3>
+                <p>本文所讨论的"自动化行政"概念被现有研究用作"描述性用语"，趋向于将之理解为新兴行政范式，既非作为严格的规范概念，也尚难以用传统行政法学的"行政行为"范畴加以准确界定。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>部分自动化</h3>
+                        <ul class="bullet-list">
+                            <li>受限于算法引入之初的技术变革</li>
+                            <li>行政过程中存在人工干预</li>
+                            <li>可为传统行政行为的合法性控制所覆盖</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>完全自动化</h3>
+                        <ul class="bullet-list">
+                            <li>型塑行政活动及其权力运作逻辑变革</li>
+                            <li>引发"算法利维坦"的系统性风险</li>
+                            <li>底层逻辑之变重置内部自治规则</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 20: KEY CONCEPTS 2
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">核心概念</div>
+            <h2 class="reveal">个人信息治理</h2>
+            <div class="reveal">
+                <h3>从"保护"到"治理"的转向</h3>
+                <p>"治理"之意义和路径本就内含于个人信息保护法制之中。从价值导向和制度目标来看，《个人信息保护法》的立法目的奠定了个人信息保护法制的价值取向和制度目标。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>治理模式</h3>
+                        <ul class="bullet-list">
+                            <li>激励相容的个人信息治理模式</li>
+                            <li>合作治理的理念、路径与结构</li>
+                            <li>分配正义的公共目标</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>范式特征</h3>
+                        <ul class="bullet-list">
+                            <li>多元机制相协调的公共治理</li>
+                            <li>区别于一体化调整的保护范式</li>
+                            <li>场景化和类型化保护</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="highlight-box reveal">
+                <p>自动化行政场景中个人信息处理活动的规制目标：在公共行政目标主导下，平衡个人信息利用的公共价值与个人信息私益保护。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 21: SYSTEMS THEORY
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">理论基础</div>
+            <h2 class="reveal">卢曼系统论</h2>
+            <div class="reveal">
+                <h3>功能分化社会</h3>
+                <p>高度复杂的现代社会以功能分化为组织原则，呈现出功能系统林立，系统间相互激扰、并行不悖、共同演化的社会结构和社会秩序。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>社会系统特征</h3>
+                        <ul class="bullet-list">
+                            <li>政治、法律、经济、文化、宗教等功能分出</li>
+                            <li>社会系统内部的子系统之分</li>
+                            <li>法律系统的司法与立法相分离</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>结构耦合</h3>
+                        <ul class="bullet-list">
+                            <li>宪法作为政治系统与法律系统的结构耦合</li>
+                            <li>基本权利的双重功能：构成性与限制性</li>
+                            <li>去中心化、去政治化的风险预防</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="highlight-box reveal">
+                <p>"每种系统涵括全部人口，是功能分化的基本法则。"宪治层面的个体自主参与通过政治系统等社会系统的正当性基础而发挥其构成功能。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 22: REFLECTIVE LAW
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">理论基础</div>
+            <h2 class="reveal">反思型法</h2>
+            <div class="reveal">
+                <h3>现代法的新模式</h3>
+                <p>现代社会的法律演化中蕴含的"反思"性要素，催生了反思型法这一现代法的新模式。反思型法对自动化行政的外部规制构成了结构耦合的必要前提。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>反思型法特征</h3>
+                        <ul class="bullet-list">
+                            <li>法律系统针对其他社会系统的特定成效</li>
+                            <li>激活被规制系统的自我反思机制</li>
+                            <li>尊重其他社会系统的自治为前提</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>在自动化行政中的应用</h3>
+                        <ul class="bullet-list">
+                            <li>个人信息保护法制的外部规制</li>
+                            <li>数字行政法的法治思维型塑</li>
+                            <li>自我规制与外部规制的互动</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 23: LEGISLATIVE FRAMEWORK
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">规范分析</div>
+            <h2 class="reveal">《个人信息保护法》规范体系</h2>
+            <div class="reveal">
+                <h3>规范构成</h3>
+            </div>
+            <div class="two-column">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>权利规范</h3>
+                        <ul class="bullet-list">
+                            <li>个人信息自决权（权利核）</li>
+                            <li>知情权、拒绝权、更正权、可携权</li>
+                            <li>免受自动化决策约束权（算法场景特定形态）</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>行为规范</h3>
+                        <ul class="bullet-list">
+                            <li>国家机关处理个人信息的特别规则</li>
+                            <li>作为个人信息处理者的一般规则</li>
+                            <li>自动化决策的行为规范</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="reveal" style="margin-top: var(--content-gap);">
+                <div class="content-block">
+                    <h3>义务规范</h3>
+                    <ul class="bullet-list">
+                        <li>个人信息国家保护义务</li>
+                        <li>数据安全的国家保护义务（《数据安全法》）</li>
+                        <li>国家机关利用数据的行为规范</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 24: AUTOMATED DECISION RULES
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">规范分析</div>
+            <h2 class="reveal">自动化决策规则</h2>
+            <div class="reveal">
+                <h3>《个人信息保护法》相关规定</h3>
+                <p>自动化决策条款对使用自动化决策的个人信息处理者的行为规制、法律义务和法律责任等，需在公法语境中进行规范建构。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>处理者义务</h3>
+                        <ul class="bullet-list">
+                            <li>保证决策的透明度和结果公平、公正</li>
+                            <li>不得对个人在交易价格等交易条件上实行不合理的差别待遇</li>
+                            <li>通过自动化决策方式作出对个人权益有重大影响的决定，个人有权要求说明</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>个人权利</h3>
+                        <ul class="bullet-list">
+                            <li>有权拒绝个人信息处理者仅通过自动化决策的方式作出决定</li>
+                            <li>有权要求个人信息处理者予以说明</li>
+                            <li>免受自动化决策约束权的本土化构建</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 25: STATE ORGANS RULES
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">规范分析</div>
+            <h2 class="reveal">国家机关处理个人信息的特别规定</h2>
+            <div class="reveal">
+                <h3>合法性基础</h3>
+                <p>国家机关处理个人信息以履行法定职责为合法性基础，不受告知同意一般规则的限制，同时以重大公共利益等作为告知义务的豁免事由。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>特别规则</h3>
+                        <ul class="bullet-list">
+                            <li>履行法定职责所必需的范围和限度</li>
+                            <li>告知将妨碍国家机关履行法定职责的豁免</li>
+                            <li>告知目的、方式等事项的义务</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>立法特点</h3>
+                        <ul class="bullet-list">
+                            <li>具体条款的概括性、抽象性、原则性较强</li>
+                            <li>有意为公法领域的制度构建预留立法空间</li>
+                            <li>行政法领域专门立法的缺位</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="highlight-box reveal">
+                <p>政务信息公开以及政务数据开放是自动化行政范式展开的重要制度背景，其制度构建应将之作为基本原则。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 26: DIGITAL GOVERNMENT
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">政策背景</div>
+            <h2 class="reveal">数字政府建设</h2>
+            <div class="reveal">
+                <h3>《国务院关于加强数字政府建设的指导意见》</h3>
+                <p>2022年国发〔2022〕14号文件将"坚持数据赋能"作为基本原则之一，要求建立健全数据治理制度和标准体系。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>建设目标</h3>
+                        <ul class="bullet-list">
+                            <li>加强数据汇聚融合、共享开放和开发利用</li>
+                            <li>促进数据依法有序流动</li>
+                            <li>充分发挥数据的基础资源作用和创新引擎作用</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>体系框架</h3>
+                        <ul class="bullet-list">
+                            <li>构建开放共享的数据资源体系</li>
+                            <li>加快推进全国一体化政务大数据体系建设</li>
+                            <li>充分释放数据要素价值</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="highlight-box reveal">
+                <p>数据资源被列入数字政府体系框架之中，要求确保各类数据和个人信息安全，实现数字政府建设与个体人格尊严的协同发展。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 27: DATA SECURITY LAW
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">规范分析</div>
+            <h2 class="reveal">《数据安全法》的规制框架</h2>
+            <div class="reveal">
+                <h3>数据处理行为规制</h3>
+                <p>《数据安全法》以"数据处理"为对象予以行为规制，将数据全生命周期的所有环节纳入其中，包括数据的收集、存储、使用、加工、传输、提供、公开等。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>国家保护义务</h3>
+                        <ul class="bullet-list">
+                            <li>数据安全国家保护义务（第27-36条）</li>
+                            <li>国家机关利用数据的行为规范（第37-43条）</li>
+                            <li>数据分类分级保护制度</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>与个人信息保护法的关系</h3>
+                        <ul class="bullet-list">
+                            <li>共同构成自动化行政中个人信息治理的规范依据</li>
+                            <li>数据安全法侧重数据整体安全</li>
+                            <li>个人信息保护法侧重个体权益保护</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 28: RISK ADMINISTRATION
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">理论延伸</div>
+            <h2 class="reveal">风险行政与风险预防</h2>
+            <div class="reveal">
+                <h3>通过设计保护隐私的风险预防功能</h3>
+                <p>该原则以风险预防为价值理念，要求算法设计阶段即以"风险"作为主要基准，用以衡量乃至"决定是否允许开展相关个人信息处理活动，是否需要增加进一步的法律和程序要求，从而为可能的伤害提供保护"。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>风险识别</h3>
+                        <ul class="bullet-list">
+                            <li>算法歧视与排除风险</li>
+                            <li>权力异化与泛化风险</li>
+                            <li>"算法利维坦"的系统性风险</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>预防措施</h3>
+                        <ul class="bullet-list">
+                            <li>隐私影响评估机制</li>
+                            <li>算法审计与透明化</li>
+                            <li>技术性正当程序</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 29: TECHNICAL DUE PROCESS
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">理论延伸</div>
+            <h2 class="reveal">技术性正当程序</h2>
+            <div class="reveal">
+                <h3>程序法的数字化变奏</h3>
+                <p>技术性正当程序是将正当程序嵌入算法、型塑算法程序正义的关键。在自动化行政活动展开之前，算法设计阶段的隐私影响评估机制和听证等行政程序是预防算法风险的重要屏障。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>程序要素</h3>
+                        <ul class="bullet-list">
+                            <li>告知与说明义务</li>
+                            <li>算法解释与透明度</li>
+                            <li>听证与参与机制</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>与法律程序的衔接</h3>
+                        <ul class="bullet-list">
+                            <li>技术性正当程序与法律程序的转化</li>
+                            <li>行政复议与诉讼的救济渠道</li>
+                            <li>算法问责机制</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="highlight-box reveal">
+                <p>"算法增强行政活动中收集、处理和输出信息的各个环节，从两方面改变了行政活动的传统范式：反应型算法自动化决策压缩行政活动各环节；预测型算法改变传统认知范式。"</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 30: CODE IS LAW
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">理论延伸</div>
+            <h2 class="reveal">"代码即法律"的治理逻辑</h2>
+            <div class="reveal">
+                <h3>劳伦斯·莱斯格的命题</h3>
+                <p>数字化行政或自动化行政的基础符码和基本运作均倚赖于"代码"，因而必须尊重、解析并转化适用代码的运作逻辑和规则，并以法治价值和原则矫正其偏差。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>代码治理特征</h3>
+                        <ul class="bullet-list">
+                            <li>代码作为互联网系统的符码</li>
+                            <li>算法设计决定信息处理的底层逻辑</li>
+                            <li>技术治理与法律治理的二元共治</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>法治矫正</h3>
+                        <ul class="bullet-list">
+                            <li>避免数字与行政的泾渭分明</li>
+                            <li>避免技术与法律的分而治之</li>
+                            <li>以法治价值矫正技术偏差</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="highlight-box reveal">
+                <p>自动化行政中的个人信息治理既依托于算法技术，更以其为主要场景，从算法设计之源头予以正当性确认与合法性补强。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 31: SCHOLARLY DEBATES 1
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">学术争鸣</div>
+            <h2 class="reveal">个人信息保护的权利化分歧</h2>
+            <div class="reveal">
+                <h3>权利建构的争议</h3>
+                <p>个人信息权利建构存在解释论上的争议，宪法上的权利证立以及规范建构主要依赖于《个人信息保护法》的立法、实施和释义过程。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>区分保护论</h3>
+                        <ul class="bullet-list">
+                            <li>王锡锌、彭錞：个人信息保护法律体系的宪法基础</li>
+                            <li>张翔：个人信息权的宪法证成</li>
+                            <li>强调基本权利的动态保护</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>支配权论</h3>
+                        <ul class="bullet-list">
+                            <li>张新宝：论个人信息权益的构造</li>
+                            <li>刘权：个人信息保护的权利化分歧及其化解</li>
+                            <li>周维栋：个人数据权利的宪法体系化展开</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 32: SCHOLARLY DEBATES 2
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">学术争鸣</div>
+            <h2 class="reveal">算法治理的多元路径</h2>
+            <div class="reveal">
+                <h3>算法规制的学术讨论</h3>
+            </div>
+            <div class="two-column">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>法律控制路径</h3>
+                        <ul class="bullet-list">
+                            <li>胡敏洁：自动化行政的法律控制</li>
+                            <li>展鹏贺：数字化行政方式的权力正当性检视</li>
+                            <li>查云飞：算法的行政法属性及其规范</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>程序正义路径</h3>
+                        <ul class="bullet-list">
+                            <li>张凌寒：算法自动化决策与行政正当程序制度的冲突与调和</li>
+                            <li>刘东亮：技术性正当程序</li>
+                            <li>赵宏：公共决策适用算法技术的规范分析与实体边界</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="reveal" style="margin-top: var(--content-gap);">
+                <div class="content-block">
+                    <h3>权利保护路径</h3>
+                    <ul class="bullet-list">
+                        <li>张欣：算法行政的架构原理、本质特征与法治化路径</li>
+                        <li>郑智航：平衡论视角下个人免受自动化决策的法律保护</li>
+                        <li>蔡星月：算法决策权的异化及其矫正</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 33: CASE STUDY
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">实践观察</div>
+            <h2 class="reveal">健康码：自动化行政的典型实践</h2>
+            <div class="reveal">
+                <h3>疫情防控中的自动化行政</h3>
+                <p>新冠疫情防控期间的"健康码"作为全国范围使用且在公共卫生治理中发挥关键作用的自动化行政实践，是全自动行政行为在我国较为少见的典型案例。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>技术应用</h3>
+                        <ul class="bullet-list">
+                            <li>个人疫情风险的自动化评级</li>
+                            <li>基于多源数据的实时风险计算</li>
+                            <li>跨地区、跨部门的数据共享</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>治理挑战</h3>
+                        <ul class="bullet-list">
+                            <li>个人信息采集的边界与限度</li>
+                            <li>算法透明度和可解释性</li>
+                            <li>权利救济机制的有效性</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="highlight-box reveal">
+                <p>健康码实践展现了自动化行政在国家治理中的巨大效能，同时也暴露出个人信息治理中的诸多法治挑战，为理论研究提供了丰富的实证素材。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 34: INNOVATION POINTS
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">论文创新</div>
+            <h2 class="reveal">理论创新与学术贡献</h2>
+            <div class="two-column">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>理论创新</h3>
+                        <ul class="bullet-list">
+                            <li>引入系统论和反思型法作为分析工具</li>
+                            <li>提出"双重反思性"理论框架</li>
+                            <li>构建"利用"与"保护"平衡的价值取向</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>方法创新</h3>
+                        <ul class="bullet-list">
+                            <li>场景化规制替代一体化调整</li>
+                            <li>类型化思维与场景构建相结合</li>
+                            <li>跨学科视角（法学、系统论、公共管理）</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="reveal" style="margin-top: var(--content-gap);">
+                <div class="content-block">
+                    <h3>实践贡献</h3>
+                    <ul class="bullet-list">
+                        <li>为自动化行政的法治化提供理论指引</li>
+                        <li>为数字行政法的制度构建提供参考框架</li>
+                        <li>为个人信息保护执法提供规范依据的解释路径</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 35: LIMITATIONS
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">研究局限</div>
+            <h2 class="reveal">研究局限与未来方向</h2>
+            <div class="reveal">
+                <h3>本文局限</h3>
+                <ul class="bullet-list">
+                    <li>仅从算法行政决策的宏观场景中进行机制构建的初步讨论</li>
+                    <li>部分自动化与全自动化行政的差异化规制还需后续研究展开</li>
+                    <li>技术性正当程序与法律程序的具体转化与衔接机制有待细化</li>
+                </ul>
+            </div>
+            <div class="reveal" style="margin-top: var(--content-gap);">
+                <h3>未来研究方向</h3>
+            </div>
+            <div class="two-column">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>制度细化</h3>
+                        <ul class="bullet-list">
+                            <li>算法的分类分级审查标准</li>
+                            <li>政务数据目录的规范化治理</li>
+                            <li>收益分配机制的具体构建</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>实证研究</h3>
+                        <ul class="bullet-list">
+                            <li>自动化行政实践的个案分析</li>
+                            <li>个人信息保护执法的效果评估</li>
+                            <li>比较法视角的制度移植研究</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 36: QUOTE
+         ============================================ -->
+    <section class="slide quote-slide">
+        <div class="slide-content">
+            <blockquote class="reveal">
+                "在大数据和互联网的神秘操控下，个人自我的自主性已经归零，信息资讯在'订造'世界这件事上成为绝对主宰，由此滋生出人在面对自然界和人类整个过往历史时的某种虚骄和狂妄自大。"
+            </blockquote>
+            <p class="quote-author reveal">—— 邓晓芒 · 《人工智能的本质》</p>
+            <div class="reveal" style="margin-top: var(--content-gap); max-width: 700px;">
+                <p style="color: rgba(255,255,255,0.6); font-size: var(--body-size);">哲学家的担忧或许一语成谶，而法律在人的主体性和现代社会秩序崩塌之前仍大有可为。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 37: CONCLUSION 1
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">五、结语</div>
+            <h2 class="reveal">核心观点总结</h2>
+            <div class="reveal">
+                <h3>理论框架</h3>
+                <ul class="bullet-list">
+                    <li>以系统论和反思型法为理论工具，厘清自动化行政中个人信息治理的宪法基础与法制基础</li>
+                    <li>个人信息自决权作为政治系统与法律系统双重反思性的结构耦合机制</li>
+                    <li>回应个人信息保护、数据安全、算法治理的多元法治需求</li>
+                </ul>
+            </div>
+            <div class="reveal" style="margin-top: var(--content-gap);">
+                <h3>价值取向</h3>
+                <ul class="bullet-list">
+                    <li>提出"利用"与"保护"公私利益平衡的价值取向</li>
+                    <li>兼顾个人信息的个体性与公共性</li>
+                    <li>促进公共利益对个体权益的反哺</li>
+                </ul>
+            </div>
+            <div class="highlight-box reveal">
+                <p>以关涉数字人格的自决权为基石，诉诸自动化行政与法律系统的双重反思性及其结构耦合，以简朴的公平信息实践原则和场景规制原则为指引。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 38: CONCLUSION 2
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">五、结语</div>
+            <h2 class="reveal">治理机制构建</h2>
+            <div class="two-column">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>政务数据场景</h3>
+                        <ul class="bullet-list">
+                            <li>以公平信息实践原则为基本框架</li>
+                            <li>以"履行法定职责所必需"为合法性基础</li>
+                            <li>数据全生命周期的规范化治理</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>算法决策场景</h3>
+                        <ul class="bullet-list">
+                            <li>以算法正当程序原则构成框架体系</li>
+                            <li>免受自动化决策约束权作为权利基石</li>
+                            <li>前置性算法设计的程序法规制</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="reveal" style="margin-top: var(--content-gap);">
+                <h3>方法论意义</h3>
+                <p>以场景化规制替代一体化调整，实现多元机制协调的公共治理。将具体机制构建交由场景信息规范的自主运作，充分激活自动化行政系统的反思性。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 39: FUTURE OUTLOOK
+         ============================================ -->
+    <section class="slide content-slide">
+        <div class="slide-content">
+            <div class="section-header reveal">五、结语</div>
+            <h2 class="reveal">未来展望</h2>
+            <div class="reveal">
+                <h3>数字行政法的演化</h3>
+                <p>伴随着数字行政法的演化，场景化规制也将在自动化行政活动的类型化、算法的分类分级审查以及技术性正当程序与法律程序的转化与衔接等方面进一步精细化。</p>
+            </div>
+            <div class="two-column" style="margin-top: var(--content-gap);">
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>制度完善</h3>
+                        <ul class="bullet-list">
+                            <li>自动化行政活动的类型化研究</li>
+                            <li>算法的分类分级审查标准</li>
+                            <li>技术性正当程序与法律程序的衔接</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="reveal">
+                    <div class="content-block">
+                        <h3>路径优化</h3>
+                        <ul class="bullet-list">
+                            <li>个人信息治理的路径优化</li>
+                            <li>机制完善与制度创新</li>
+                            <li>数字政府建设与个体人格尊严的协同发展</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="highlight-box reveal">
+                <p>法律治理的理念与价值应为其根基所在，并决定其框架秩序与机制展开。自动化行政对国家治理的赋能与其负外部性同样引人注目，作为其基础架构的个人信息数据处理活动亟待纳入国家治理现代化和法治化的轨道。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SLIDE 40: CLOSING (Swiss Modern)
+         ============================================ -->
+    <section class="slide title-slide">
+        <div class="grid-lines"></div>
+        <div class="left">
+            <div class="label reveal">感谢聆听</div>
+            <h1 class="reveal">自动化行政中的个人信息治理</h1>
+            <p class="subtitle reveal">宪法基础、法制基础与治理机制构建</p>
+            <div class="author-info reveal">
+                <div><strong>王明敏</strong> · 山东师范大学法学院讲师</div>
+                <div style="margin-top: 0.5rem; color: #999;">《人权》2024年第6期</div>
+                <div style="margin-top: 0.5rem; font-size: var(--small-size); color: #aaa;">
+                    国家社会科学基金重大项目"互联网平台的社会影响及其治理路径研究"(21&ZD195)阶段性成果
+                </div>
+            </div>
+        </div>
+        <div class="right">
+            <div class="big-number reveal">40</div>
+        </div>
+    </section>
+
+    <script>
+        /* ===========================================
+           SLIDE PRESENTATION CONTROLLER
+           =========================================== */
+        class SlidePresentation {
+            constructor() {
+                this.slides = document.querySelectorAll(".slide");
+                this.currentSlide = 0;
+                this.navDotsContainer = document.getElementById("navDots");
+                this.progressBar = document.getElementById("progressBar");
+                this.setupIntersectionObserver();
+                this.setupKeyboardNav();
+                this.setupTouchNav();
+                this.setupProgressBar();
+                this.setupNavDots();
+                this.setupInlineEditing();
+            }
+
+            setupIntersectionObserver() {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add("visible");
+                            const index = Array.from(this.slides).indexOf(entry.target);
+                            this.currentSlide = index;
+                            this.updateNavDots();
+                            this.updateProgressBar();
+                        }
+                    });
+                }, { threshold: 0.5 });
+
+                this.slides.forEach(slide => observer.observe(slide));
+            }
+
+            setupKeyboardNav() {
+                document.addEventListener("keydown", (e) => {
+                    if (e.target.getAttribute("contenteditable")) return;
+                    if (e.key === "ArrowDown" || e.key === "ArrowRight" || e.key === " ") {
+                        e.preventDefault();
+                        this.nextSlide();
+                    } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+                        e.preventDefault();
+                        this.prevSlide();
+                    } else if (e.key === "Home") {
+                        e.preventDefault();
+                        this.goToSlide(0);
+                    } else if (e.key === "End") {
+                        e.preventDefault();
+                        this.goToSlide(this.slides.length - 1);
+                    }
+                });
+            }
+
+            setupTouchNav() {
+                let touchStartY = 0;
+                document.addEventListener("touchstart", (e) => {
+                    touchStartY = e.touches[0].clientY;
+                });
+                document.addEventListener("touchend", (e) => {
+                    const touchEndY = e.changedTouches[0].clientY;
+                    const diff = touchStartY - touchEndY;
+                    if (Math.abs(diff) > 50) {
+                        if (diff > 0) this.nextSlide();
+                        else this.prevSlide();
+                    }
+                });
+            }
+
+            setupProgressBar() {
+                this.updateProgressBar();
+            }
+
+            updateProgressBar() {
+                const progress = ((this.currentSlide + 1) / this.slides.length) * 100;
+                this.progressBar.style.width = progress + "%";
+            }
+
+            setupNavDots() {
+                this.navDotsContainer.innerHTML = "";
+                this.slides.forEach((_, index) => {
+                    const dot = document.createElement("button");
+                    dot.className = "nav-dot";
+                    dot.setAttribute("aria-label", `Go to slide ${index + 1}`);
+                    dot.addEventListener("click", () => this.goToSlide(index));
+                    this.navDotsContainer.appendChild(dot);
+                });
+                this.updateNavDots();
+            }
+
+            updateNavDots() {
+                const dots = this.navDotsContainer.querySelectorAll(".nav-dot");
+                dots.forEach((dot, index) => {
+                    dot.classList.toggle("active", index === this.currentSlide);
+                });
+            }
+
+            nextSlide() {
+                if (this.currentSlide < this.slides.length - 1) {
+                    this.goToSlide(this.currentSlide + 1);
+                }
+            }
+
+            prevSlide() {
+                if (this.currentSlide > 0) {
+                    this.goToSlide(this.currentSlide - 1);
+                }
+            }
+
+            goToSlide(index) {
+                if (index >= 0 && index < this.slides.length) {
+                    this.slides[index].scrollIntoView({ behavior: "smooth" });
+                }
+            }
+
+            /* ===========================================
+               INLINE EDITING
+               =========================================== */
+            setupInlineEditing() {
+                const hotzone = document.getElementById("editHotzone");
+                const toggle = document.getElementById("editToggle");
+                const banner = document.getElementById("editBanner");
+                let hideTimeout = null;
+                let isEditMode = false;
+
+                const showToggle = () => {
+                    clearTimeout(hideTimeout);
+                    toggle.classList.add("show");
+                };
+
+                const hideToggle = () => {
+                    if (isEditMode) return;
+                    hideTimeout = setTimeout(() => {
+                        toggle.classList.remove("show");
+                    }, 400);
+                };
+
+                hotzone.addEventListener("mouseenter", showToggle);
+                hotzone.addEventListener("mouseleave", hideToggle);
+                toggle.addEventListener("mouseenter", () => clearTimeout(hideTimeout));
+                toggle.addEventListener("mouseleave", hideToggle);
+                hotzone.addEventListener("click", () => this.toggleEditMode());
+                toggle.addEventListener("click", () => this.toggleEditMode());
+
+                document.addEventListener("keydown", (e) => {
+                    if ((e.key === "e" || e.key === "E") && !e.target.getAttribute("contenteditable")) {
+                        e.preventDefault();
+                        this.toggleEditMode();
+                    }
+                    if (e.key === "s" && e.ctrlKey && isEditMode) {
+                        e.preventDefault();
+                        this.exportFile();
+                    }
+                });
+            }
+
+            toggleEditMode() {
+                const toggle = document.getElementById("editToggle");
+                const banner = document.getElementById("editBanner");
+                const isActive = document.body.classList.toggle("edit-active");
+                toggle.classList.toggle("active", isActive);
+                banner.classList.toggle("active", isActive);
+
+                document.querySelectorAll(".slide-content h1, .slide-content h2, .slide-content h3, .slide-content p, .slide-content li, .slide-content blockquote").forEach(el => {
+                    if (isActive) {
+                        el.setAttribute("contenteditable", "true");
+                    } else {
+                        el.removeAttribute("contenteditable");
+                    }
+                });
+            }
+
+            exportFile() {
+                const editableEls = Array.from(document.querySelectorAll('[contenteditable]'));
+                editableEls.forEach(el => el.removeAttribute('contenteditable'));
+                document.body.classList.remove('edit-active');
+
+                const editToggle = document.getElementById('editToggle');
+                const editBanner = document.getElementById('editBanner');
+                editToggle?.classList.remove('active', 'show');
+                editBanner?.classList.remove('active', 'show');
+
+                const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+                document.body.classList.add('edit-active');
+                editableEls.forEach(el => el.setAttribute('contenteditable', 'true'));
+                editToggle?.classList.add('active');
+                editBanner?.classList.add('active');
+
+                const blob = new Blob([html], { type: 'text/html' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = '自动化行政中的个人信息治理.html';
+                a.click();
+                URL.revokeObjectURL(a.href);
+            }
+        }
+
+        new SlidePresentation();
+    </script>
+</body>
+</html>
